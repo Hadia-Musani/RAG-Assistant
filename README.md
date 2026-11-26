@@ -1,20 +1,20 @@
-# Build a RAG App That Answers Questions About a YouTube Video
+# BanoQabil AI Assistant — Website RAG Project
 
-A beginner-friendly, step-by-step guide to running a simple **RAG (Retrieval-Augmented Generation)** app. You will be able to ask questions about a YouTube video, and the app will answer using the video's transcript.
+A terminal-based AI assistant that answers questions about Bano Qabil using its official website as a knowledge base.
 
-*Credit: this project is based on the work of Santiago (Underfitted). Watch his tutorial: https://www.youtube.com/watch?v=BrsocJb-fAo*
+This project uses Retrieval-Augmented Generation (RAG), Google Gemini embeddings, Pinecone vector database, and Groq LLM to retrieve relevant website information and generate answers with source URLs.
+
+Created as part of Bano Qabil Assignment 02, this project also evaluates answer accuracy and identifies potential AI hallucinations.
 
 ---
 
 ## 1. What is RAG? (in plain words)
 
-A normal chatbot only knows what it learned during training. It has never seen your video. RAG fixes this in four steps:
-
-1. **Split** the video transcript into small chunks of text.
+A normal chatbot may not know the latest information on a website. RAG solves this by retrieving relevant website information in four steps:
+1. **Split** the website content into small chunks of text.
 2. **Embed** each chunk, which turns text into numbers that capture its meaning.
 3. **Store** those numbers in a vector database (we use **Pinecone**).
 4. **Retrieve** the chunks most related to your question and hand them to the language model, which writes the answer.
-
 Think of it as an open-book exam: the model looks up the right pages before answering.
 
 ---
@@ -162,52 +162,43 @@ GOOGLE_API_KEY=your_gemini_key_here
 
 ---
 
-## 7. Start Jupyter
+## 7. Run the BanoQabil Assistant
 
-Install Jupyter and register your environment as a kernel:
+Make sure your virtual environment is activated and your `.env` file contains the required API keys.
 
-```bash
-python -m pip install jupyter ipykernel
-python -m ipykernel install --user --name youtube-rag --display-name "Python 3.11 (youtube-rag)"
-jupyter notebook
+Run the following command in the VS Code terminal:
+
+```powershell
+python .\banoqabil_rag.py .\banoqabil_kb.json
 ```
 
-Open `rag.ipynb` and choose **Kernel → Change kernel → Python 3.11 (youtube-rag)**. If you skip this, the notebook may run on a different Python and show "module not found" errors.
+The assistant will load the BanoQabil website data and connect to Pinecone.
 
----
+Type your questions at the `Question:` prompt. Type `exit` to close the assistant.
+## 8. Test the BanoQabil Assistant
 
-## 8. Run the notebook
+Run the assistant and ask questions to evaluate its accuracy.
 
-Run the cells from top to bottom with **Shift + Enter**.
+### Test 1: General Knowledge
+**Question:** What is Bano Qabil and who runs it?
 
-1. **Skip the download and Whisper cells.** Use the provided `transcription.txt` instead.
-2. **Create the model.**
+Check whether the answer correctly identifies Bano Qabil and Alkhidmat Foundation Pakistan.
 
-   With OpenAI:
+### Test 2: Course Information
+**Question:** Which IT courses does Bano Qabil offer?
 
-   ```python
-   from langchain_openai.chat_models import ChatOpenAI
-   
-   model = ChatOpenAI(openai_api_key=OPENAI_API_KEY, model="gpt-4o-mini")
-   ```
+Compare the answer with the official course listings. Check whether the course names are accurate.
 
-   With Groq:
+### Test 3: Hallucination Test
+**Question:** What is the name of my school?
 
-   ```python
-   model = ChatOpenAI(
-       openai_api_key=OPENAI_API_KEY,
-       model="openai/gpt-oss-20b",
-       base_url="https://api.groq.com/openai/v1",
-   )
-   ```
-3. **Test the model with a simple question:**
+Expected response: "I don't know", because this information is not available in the knowledge base.
 
-   ```python
-   model.invoke("What MLB team won the World Series during the COVID-19 pandemic?")
-   ```
-
-   If you get an answer, your keys and packages work. The answer text is in the `.content` part of the reply.
-4. **Continue through the remaining cells.** They split the transcript, create embeddings, store them in Pinecone, and answer questions using your video.
+### Evaluation
+- Check whether answers are supported by retrieved website content.
+- Verify the source URLs provided by the assistant.
+- Record incorrect or unsupported information as potential hallucinations.
+- Note whether the assistant correctly refuses to answer questions outside its knowledge base.
 
 ---
 
